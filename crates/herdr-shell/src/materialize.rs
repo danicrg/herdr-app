@@ -2736,11 +2736,12 @@ fn observe_size(
 ) -> AnyElement {
     let Some(callback) = callback.filter(|_| !checking()) else { return element };
     let last = window.use_keyed_state((identity, "size-change"), cx, |_, _| {
-        Rc::new(Cell::new(None::<(Option<u64>, gpui::Size<Pixels>)>))
+        Rc::new(Cell::new(None::<(Option<u64>, gpui::Size<Pixels>, f32)>))
     }).read(cx).clone();
     SizeObserver {
         element, last, callback,
         application: runtime.callback_application_id(callback),
+        scale: crate::value::pixel_scale(),
         runtime: Rc::downgrade(runtime),
     }.into_any_element()
 }
@@ -2748,9 +2749,12 @@ fn observe_size(
 // Reuse the element's layout node: a full-size canvas child excludes its borders.
 struct SizeObserver {
     element: AnyElement,
-    last: Rc<Cell<Option<(Option<u64>, gpui::Size<Pixels>)>>>,
+    last: Rc<Cell<Option<(Option<u64>, gpui::Size<Pixels>, f32)>>>,
     application: Option<u64>,
     callback: CallbackId,
+    // HERDR: the zoom this element was built at. The size goes back to the
+    // script in the pixels it writes, so a zoom change alone reports anew.
+    scale: f32,
     runtime: Weak<ShellRuntime>,
 }
 
@@ -2773,13 +2777,14 @@ impl gpui::Element for SizeObserver {
         bounds: Bounds<Pixels>, _: &mut (), window: &mut Window, cx: &mut App,
     ) {
         self.element.prepaint(window, cx);
-        let current = (self.application, bounds.size);
+        let current = (self.application, bounds.size, self.scale);
         if self.last.replace(Some(current)) != Some(current) {
             let runtime = self.runtime.clone();
             let callback = self.callback;
+            let scale = self.scale;
             window.defer(cx, move |window, cx| {
                 if let Some(runtime) = runtime.upgrade() {
-                    runtime.dispatch_size_change(callback, bounds.size, window, cx);
+                    runtime.dispatch_size_change(callback, bounds.size, scale, window, cx);
                 }
             });
         }

@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 
 // Exercise the shipped view and its event handlers without a window or a core.
-// Size callbacks use physical pixels, while element dimensions use zoomed units.
+// Size callbacks and element dimensions share the px a script writes; the
+// zoom of 1.2 checks the view does not rescale a measured size.
 class Element {
   nodes: Element[] = [];
   calls: Record<string, any[]> = {};
@@ -52,7 +53,7 @@ function find(root: Element, id: string): Element {
 function measure(view: any, height: number) {
   const list = find(view.render(), "pk-list");
   expect(list).toBeDefined();
-  list.calls.on_size_change[0]({ width: 500, height: height * 1.2 }, cx);
+  list.calls.on_size_change[0]({ width: 500, height }, cx);
 }
 
 test("picker reveals keyboard selection in its measured, constrained list", () => {

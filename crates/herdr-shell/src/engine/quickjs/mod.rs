@@ -4248,6 +4248,7 @@ impl ShellRuntime {
         self: &Rc<Self>,
         id: CallbackId,
         size: gpui::Size<gpui::Pixels>,
+        scale: f32,
         window: &mut Window,
         cx: &mut App,
     ) {
@@ -4264,8 +4265,9 @@ impl ShellRuntime {
         let result = self.with_js(|ctx| {
             let handler = entry.value.clone().restore(ctx)?;
             let payload = Object::new(ctx.clone())?;
-            payload.set("width", f32::from(size.width))?;
-            payload.set("height", f32::from(size.height))?;
+            // HERDR: in the pixels a script writes, so `.w(size.width)` fills it at any zoom.
+            payload.set("width", crate::value::script_px(size.width, scale))?;
+            payload.set("height", crate::value::script_px(size.height, scale))?;
             handler.call::<_, ()>((payload, context_object(ctx, ContextBinding::Call(generation))?))
         });
         if let Err(error) = result {

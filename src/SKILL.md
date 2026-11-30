@@ -201,7 +201,8 @@ those files or the generated guide. The app rewrites them on start.
 - Use theme colors. Do not retain a mod's `cx` across callbacks; each
   callback receives its own. Native animations, not redraw timers, keep
   the window cheap to run. Root `on_size_change((size, cx) => …)` reports
-  logical pixels after layout, including resizes without pointer movement.
+  the px you write, at any zoom, after layout, including resizes without
+  pointer movement.
   For a drag that leaves its element, use `on_window_mouse_move` and
   `on_window_mouse_up` on a plain layout element. The installed guide covers
   cancellation when the pointer returns without the held button.

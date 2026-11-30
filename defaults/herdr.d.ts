@@ -517,7 +517,7 @@ export type HandleLink = (click: LinkClick) => "handled" | "pass" | Promise<"han
  *  A layout's terminal_menu mod gets {tab: "pane", target: {pane: string, terminal: string}, overlay: string}.
  *  Target names the clicked pane/terminal, not necessarily the focused one; pass it to actions.
  *  Close the popup with closeOverlay(props().overlay). */
-/** Size is not a prop: root div/h_flex/v_flex.on_size_change reports logical px.
+/** Size is not a prop: root div/h_flex/v_flex.on_size_change reports it in the px you write, at any zoom.
  * The exported View may implement async close(cx) for bounded final cleanup. */
 export function props(): any;
 

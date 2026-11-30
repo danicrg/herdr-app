@@ -1245,8 +1245,9 @@ Rules:
   `cx.spawn` in `init`). Anything slow goes through `exec` or `fetch`.
 - Size: put `.id("root").on_size_change((size, cx) => { this.size = size; cx.notify(); })`
   on the root `div()`, `h_flex()` or `v_flex()`. It reports `{width, height}`
-  in logical pixels after the first layout and whenever the size changes,
-  even with the pointer elsewhere. It does not change `props()`.
+  in the px you write (`.w(size.width)` fills it at any zoom) after the first
+  layout and whenever the size or zoom changes, even with the pointer
+  elsewhere. It does not change `props()`.
 - Cleanup: an optional `async close(cx)` on the exported `View` gets one final
   call when its pane, tab, layout-owned slot or overlay goes, and on app quit.
   It is not called for a hidden copy or an inactive tab. Start cleanup inside
@@ -1297,8 +1298,8 @@ zoom, and are the last layout's: all zero before the first frame, kept while the
 area is hidden, and a `scroll_to_*` request shows in them once it has run, not
 right away. `content_size()` includes padding and is never smaller than the viewport.
 The area is at the end when `offset().y + viewport_size().height >= content_size().height - 1`.
-Event positions and `on_size_change` sizes are window px: divide them by
-`settings().zoom` before mixing them with these. `list` and `uniform_list` take no handle.
+`on_size_change` sizes use the same px. Event positions are window px: divide
+them by `settings().zoom` before mixing them with these. `list` and `uniform_list` take no handle.
 Lazy lists: `list` and `uniform_list` come from `gpui-kit`, where `div` is;
 `v_virtual_list` and `h_virtual_list` come from `gpui-base`. They need a
 definite height from their container: a `flex_1()` chain with no explicit

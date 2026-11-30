@@ -1419,8 +1419,9 @@ const ELEMENT_METHODS: &str = r#"    /**
      * Use on div, h_flex, or v_flex.
      */
     on_window_mouse_move<Self extends Element>(this: Self, handler: (event: MouseMoveEvent, cx: Context) => void): Self;
-    /** div/h_flex/v_flex: initial size and changed layout size, in logical pixels.
-     * Runs after layout, even without pointer movement. Use a stable id. */
+    /** div/h_flex/v_flex: initial size and changed layout size, in the pixels a
+     * script writes, so `.w(size.width)` fills it at any zoom. Runs after layout
+     * and after a zoom change, even without pointer movement. Use a stable id. */
     on_size_change<Self extends Element>(this: Self, handler: (size: { width: number; height: number }, cx: Context) => void): Self;
     /** GPUI `InteractiveElement::on_hover`; reports both pointer entry and exit. */
     on_hover<Self extends Element>(this: Self, handler: (hovered: boolean, cx: Context) => void): Self;
@@ -3098,8 +3099,9 @@ const BASE: &str = r#"  /** A row. */
    * Where a scroll area is, read from its handle. Lengths are in the pixels a
    * script writes, so a row written `.h(30)` moves `offset()` by 30 at any zoom.
    * Values are the last layout's, kept while the area is hidden; a `scroll_to_*`
-   * request shows here once it has run. Event positions and `on_size_change` sizes
-   * are window px: divide them by `settings().zoom` before mixing them with these.
+   * request shows here once it has run. `on_size_change` sizes use the same px.
+   * Event positions are window px: divide them by `settings().zoom` before mixing
+   * them with these.
    * Read in an event handler or a task after layout. All zero before the first frame.
    */
   export interface ScrollPosition {
